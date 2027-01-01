@@ -1,0 +1,49 @@
+=== SKY130_FD_SC_MS GDSII CELL & PIN SUMMARY ===
+
+[Via Structures]
+VIA_M3M4_PR
+VIA_M2M3_PR
+VIA_M1M2_PR
+VIA_L1M1_PR_MR
+VIA_via2_3_1600_480_1_5_320_320
+VIA_via3_4_1600_480_1_4_400_400
+VIA_via4_5_1600_480_1_4_400_400
+VIA_via5_6_1600_1600_1_1_1600_1600
+
+[Buffers & Inverters]
+sky130_fd_sc_ms__buf_16 (A, X)
+sky130_fd_sc_ms__buf_4 (A, X)
+sky130_fd_sc_ms__bufinv_16 (A, Y)
+sky130_fd_sc_ms__clkinv_4 (A, Y)
+sky130_fd_sc_ms__inv_4 (A, Y)
+sky130_fd_sc_ms__inv_2 (A, Y)
+sky130_fd_sc_ms__clkbuf_16 (A, X)
+
+[Sequential Cells (Flip-Flops)]
+sky130_fd_sc_ms__dfxtp_1 (CLK, D, Q)
+sky130_fd_sc_ms__dfxtp_2 (CLK, D, Q)
+sky130_fd_sc_ms__edfxtp_1 (CLK, D, DE, Q)
+
+[Combinational Logic Cells]
+sky130_fd_sc_ms__o221a_1
+sky130_fd_sc_ms__o22ai_1
+sky130_fd_sc_ms__xor2_1
+sky130_fd_sc_ms__nor4_4
+sky130_fd_sc_ms__nor3_4
+sky130_fd_sc_ms__nor3_2
+sky130_fd_sc_ms__nor3b_2
+sky130_fd_sc_ms__and4_1
+sky130_fd_sc_ms__nor3b_1
+sky130_fd_sc_ms__o2111ai_1
+sky130_fd_sc_ms__a21o_1
+sky130_fd_sc_ms__a22oi_1
+sky130_fd_sc_ms__mux2_1
+sky130_fd_sc_ms__nand3_1
+sky130_fd_sc_ms__o32a_1
+sky130_fd_sc_ms__nor4_1
+sky130_fd_sc_ms__a41oi_1
+sky130_fd_sc_ms__a31o_1
+sky130_fd_sc_ms__o21ai_1
+
+[Power / Well Pins]
+VPWR, VGND, VPB, VNB
