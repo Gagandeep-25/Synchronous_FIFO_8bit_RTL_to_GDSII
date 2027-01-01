@@ -1,5 +1,85 @@
 # 8-bit Synchronous FIFO | RTL to GDSII
 
+`FIFO` · `VERILOG` · `SVA` · `SKY130` · `OPENROAD`
+
+Eight-entry byte FIFO with a queue-based SystemVerilog checker, assertions and SKY130 layout artifacts.
+
+## How it works
+
+A synchronous active-low reset clears pointers, count and registered output. Three-bit pointers wrap naturally. Four-bit occupancy distinguishes empty from full when pointers coincide. Only accepted operations advance pointers.
+
+**Requests → Acceptance logic → Pointer and count updates**
+
+[Start with the source](RTL_design/fifo.v) · [Related implementation](Verification/fifo_tb.sv)
+
+## Clock-edge contract
+
+At rising clk with rst high, read acceptance is rd AND nonempty. Write acceptance is wr AND (nonfull OR accepted read). A blocked read retains data_out. Memory contents are not reset.
+
+| Before | wr, rd | Accepted | After | Registered output |
+|---|---|---|---|---|
+| Empty | 1, 1 | Write only | 1 | Held |
+| 1–7 | 1, 1 | Both | Unchanged | Old head |
+| Full | 1, 0 | Neither | 8 | Held |
+| Full | 1, 1 | Both | 8 | Old head |
+| Any | rst low | Reset | 0 | Zero |
+
+At full occupancy the pointers coincide. Nonblocking assignments read the pre-write byte. A replacement RAM must support this same-address behavior or provide equivalent logic.
+
+| Requirement | Implemented check | Evidence still needed |
+|---|---|---|
+| Flags and count | SVA range, increment, decrement and stability | Assertion attempt counts |
+| Pointer wrap | Pointer properties and wrap sequences | Non-vacuous hit report |
+| Ordering | Queue pop before push, directed traffic and 100 random iterations | Seeded transcript and boundary cross coverage |
+
+## Implementation evidence
+
+| Stage | Repository summary |
+|---|---|
+| [Mapping](Synthesis/logs.txt) | SKY130 medium-speed sky130_fd_sc_ms, 224 cells, 4561.83 µm², setup +6.950 ns and hold −0.140 ns |
+| [Physical design](PD/PnR/PnR.tcl) | Liberty TT 25 °C 1.80 V, met1/4/5 power grid, placement, clock tree synthesis and routing |
+| [Placement and routing](PD/PnR/PnR_logs.txt) | 115.515 µm square die, 8545.046 µm² core, 5292 µm² design, 248 reported cells |
+| [Timing](PD/STA/STA_reports.txt) | 100 MHz target, 10 ns period, +6.140 ns setup slack, zero reported hold violations |
+| [Physical checks](PD/PV/PV_reports.txt) | Summary reports zero DRC and antenna violations and matching LVS. Raw signoff decks and transcripts are unavailable. |
+| [Stream file](GDSII/layout_ffe2ef1d-73fb-401b-99a4-cc263c165876.gds) | Layout artifact, no measured silicon frequency |
+
+**Consistency checks.** 5292 / 8545.046 gives 61.93%, close to the stated 62%. The listed 224 initial cells plus 8 slew and 9 CTS buffers total 241. Seven of the stated 248 need reconciliation. The pre-layout hold failure and later zero violations refer to different stages.
+
+The 2.126 ns synthesis delay gives 470.37 MHz by reciprocal, close to the reported 470.5 MHz. The routing summary lists 392.5 MHz (2.548 ns). The STA example instead gives 9.89 − 3.75 = 6.14 ns on an input path with 2 ns external delay. Subtracting that slack from 10 ns gives 3.86 ns (259.1 MHz) under fixed assumptions. This path alone cannot establish Fmax. Reproduce the routing figure with the original constraints, corner and limiting path before citing it as achieved.
+
+The PnR script needs a mapped Verilog netlist, SDC and local PDK paths. The first two inputs are absent from this snapshot. The archived layout supports inspection, while a complete rebuild needs those inputs.
+
+## Reproduction notes
+
+Example for Questa with concurrent SVA enabled, from the repository root. Inspect the final error count.
+
+```sh
+vlib work
+vlog -sv RTL_design/fifo.v Verification/fifo_tb.sv
+vsim -c fifo_tb -do "run -all; quit -f"
+```
+
+## Suggested validation
+
+Fill with 00 through 07, then request both operations with AA. Expect output 00, count eight and drain order 01 through 07 then AA.
+
+## Review note
+
+The bench derives acceptance from DUT occupancy. Add an independent queue-size predictor and compare count after every edge to isolate count errors.
+
+[View the existing project image](Architecture/image.png)
+
+---
+
+[Gagandeep L S](https://github.com/Gagandeep-25) · [Project files](https://github.com/Gagandeep-25/Synchronous_FIFO_8bit_RTL_to_GDSII)
+
+[License](LICENSE)
+
+---
+
+<details>
+<summary>Original project notes and supporting material</summary>
+
 ![Verilog](https://img.shields.io/badge/RTL-Verilog-blue)
 ![SystemVerilog](https://img.shields.io/badge/Verification-SystemVerilog-orange)
 ![SVA](https://img.shields.io/badge/Assertions-SVA-purple)
@@ -874,3 +954,5 @@ Interested in RTL Design, ASIC Design Verification, FPGA Development and Digital
 This project is distributed under the [MIT License](LICENSE).
 
 Copyright © 2027 Gagandeep L S.
+
+</details>
