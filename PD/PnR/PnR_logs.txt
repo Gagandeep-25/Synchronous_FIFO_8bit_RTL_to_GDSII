@@ -1,0 +1,17 @@
+##  Place & Route (PnR) Summary
+
+| Metric | Value | Notes |
+| :--- | :--- | :--- |
+| **Die Dimensions** | `115.515 µm × 115.515 µm` | BBox: `(0.000, 0.000)` to `(115.515, 115.515)` |
+| **Core Area** | `8545.046 µm²` | BBox: `(10.080, 13.320)` to `(105.120, 103.230)` |
+| **Final Design Area** | `5292.000 µm²` | **62.0%** final utilization (53.4% initial) |
+| **Standard Cell Count** | `248` cells | 224 initial + 8 slew buffers + 9 CTS buffers (+ 87 tap, 508 filler) |
+| **I/O Pins** | `26` terminals | `1663.95 µm` I/O HPWL |
+| **Global Placement HPWL** | `4896.895 µm` | Converged in 420 iterations |
+| **Detailed Placement HPWL** | `5869.000 µm` | 100% legalized (max displacement: `9.5 µm`) |
+| **Clock Tree Topology** | 3-level H-Tree | 9× `sky130_fd_sc_ms__clkbuf_16` (82 sinks + 7 dummy loads) |
+| **Clock Skew / Latency** | `0.01 ns` / `0.32 ns` | Post-route propagated clock |
+| **Max Clock Frequency ($f_{\max}$)** | **`392.5 MHz`** | Target clock: `100 MHz` (`10.00 ns` period) |
+| **Total Wirelength** | `8319 µm` | `met1`: 3559 µm, `met2`: 3979 µm, `met3`: 488 µm, `met4`: 292 µm |
+| **Total Vias** | `1,981` | `li1`: 915, `met1`: 993, `met2`: 57, `met3`: 16 |
+| **Routing Convergence** | 5 iterations | **0 DRC violations**, **0 Antenna violations** |
