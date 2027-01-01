@@ -1,0 +1,30 @@
+##  Static Timing Analysis (STA)
+
+### Timing Overview
+* **Target Clock (`clk`):** `10.00 ns` (`100 MHz`)
+* **Worst Negative Slack (WNS — Setup):** **`+6.140 ns`** (`MET`)
+* **Total Negative Slack (TNS — Setup):** **`0.000 ns`**
+* **Hold Violations:** **`0`** (`No hold violations found`)
+
+### Critical Path Breakdown (Max Delay / Setup)
+* **Startpoint:** `rst` (input port clocked by `clk`)
+* **Endpoint:** `_314_` (`sky130_fd_sc_ms__edfxtp_1`, rising edge-triggered FF clocked by `clk`)
+
+| Incr (ns) | Path (ns) | Edge | Pin / Net | Cell / Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `0.00` | `0.00` | `^` | `clock clk` | Launch clock edge |
+| `2.00` | `2.00` | `^` | `input external delay` | Input delay constraint |
+| `0.00` | `2.00` | `^` | `rst (in)` | Input Port |
+| `0.36` | `2.36` | `v` | `_142_/Y` | `sky130_fd_sc_ms__clkinv_1` |
+| `0.46` | `2.82` | `^` | `_150_/Y` | `sky130_fd_sc_ms__a211oi_2` |
+| `0.22` | `3.04` | `^` | `load_slew7/X` | `sky130_fd_sc_ms__buf_4` |
+| `0.11` | `3.14` | `v` | `_258_/Y` | `sky130_fd_sc_ms__nand2_1` |
+| `0.38` | `3.52` | `^` | `_259_/Y` | `sky130_fd_sc_ms__nor3b_2` |
+| `0.22` | `3.74` | `^` | `load_slew5/X` | `sky130_fd_sc_ms__buf_4` |
+| `0.00` | **`3.75`** | `^` | **`_314_/DE`** | **Data Arrival Time** (`sky130_fd_sc_ms__edfxtp_1`) |
+| `10.00` | `10.00` | `^` | `clock clk` | Capture clock edge |
+| `0.28` | `10.28` | `^` | `_314_/CLK` | Propagated clock latency |
+| `-0.39` | **`9.89`** | — | **Library Setup Time** | **Data Required Time** |
+| — | **`+6.14`** | — | **Slack (`MET`)** | `9.89 ns - 3.75 ns` |
+
+---
