@@ -1,0 +1,16 @@
+##  Physical Verification & Power Sign-Off
+
+### Sign-Off Checks
+* **DRC (Design Rule Check):** **PASS** (`0` violations across 203 FEOL, BEOL, and off-grid rules via KLayout `sky130A.drc`)
+* **LVS (Layout vs. Schematic):** **PASS** (`Circuits match` — `248` devices / `262` nets matched via Magic + Netgen)
+* **Antenna Check:** **PASS** (`0` violations; `0` antenna diodes required)
+
+### Power & Rail Analysis (`1.80 V` Nominal)
+* **Total Power:** `976.00 µW` (OpenSTA `report_power` at typical corner; PSM grid power: `529 µW`)
+* **VDD Rail (`1.80 V`):**
+  * Worst-Case Voltage: `1.80 V`
+  * Worst-Case IR Drop: `0.0698 mV` (`~0.00%`)
+  * Average IR Drop: `0.0278 mV`
+* **VSS Rail (`0.00 V`):**
+  * Worst-Case Ground Bounce: `0.0303 mV` (`~0.00%`)
+  * Average Ground Bounce: `0.0157 mV`
