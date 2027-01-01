@@ -1,0 +1,231 @@
+================================================================================
+
+SYNCHRONOUS CIRCULAR FIFO ARCHITECTURE (8 x 8-BIT)
+
+================================================================================
+
+
+
+1. OVERVIEW
+
+--------------------------------------------------------------------------------
+
+This module implements a Synchronous, Circular-Buffer FIFO (First-In, First-Out)
+
+Memory with a capacity of 8 words x 8 bits (64 bits total).
+
+
+
+From a hardware architecture standpoint, the design is partitioned into a 
+
+Datapath (storage and data movement) and a Control Unit (pointers, occupancy 
+
+tracking, and flow-control gating). All sequential elements operate in a single 
+
+clock domain (clk) with an active-low synchronous reset (!rst).
+
+
+
+
+
+2. SYSTEM INTERFACE & TOP-LEVEL PARAMETERS
+
+--------------------------------------------------------------------------------
+
+* Data Width : 8-bit parallel input (data_in[7:0]) and registered 8-bit 
+
+               output (data_out[7:0]).
+
+* Depth      : 8 entries (mem[0:7]), requiring 3-bit addressing (wr_ptr[2:0], 
+
+               rd_ptr[2:0]).
+
+* Inputs     : wr (write request), rd (read request), clk (system clock), 
+
+               rst (active-low synchronous reset).
+
+* Outputs    : empty and full status flags, plus a 4-bit occupancy counter 
+
+               (fifo_cnt[3:0]) representing fill states 0 through 8.
+
+
+
+
+
+3. MICROARCHITECTURAL BLOCKS
+
+--------------------------------------------------------------------------------
+
+A. Storage Array (Datapath)
+
+   - Dual-Port Register File (mem[0:7]): Modeled as an 8x8-bit memory array. In 
+
+     synthesis, this maps to distributed LUT-RAM or an array of 64 D-flip-flops 
+
+     with address-decoding multiplexers.
+
+   - Write Port: Synchronous write enabled by wr_en. Data is written to the 
+
+     address indexed by wr_ptr on the rising edge of clk (when not in reset). 
+
+     Memory contents are not cleared on reset; prior entries are invalidated by 
+
+     zeroing the pointers and count.
+
+   - Read Port: Registered synchronous read enabled by rd_en. Rather than 
+
+     First-Word Fall-Through (FWFT) behavior, data_out updates one clock cycle 
+
+     after a valid rd assertion, holding its previous value when rd_en is low.
+
+
+
+B. Address Generation Unit (Circular Pointers)
+
+   - Write & Read Pointers (wr_ptr, rd_ptr): Two independent 3-bit up-counters.
+
+   - Wrap-Around Logic: Because the depth is a power of two (2^3 = 8), 
+
+     incrementing a 3-bit pointer past 3'b111 (7) naturally overflows back to 
+
+     3'b000 (0), forming a circular ring buffer without comparator overhead.
+
+
+
+C. Occupancy Tracker & Status Logic
+
+   - Occupancy Counter (fifo_cnt): A 4-bit up/down counter tracking the exact 
+
+     number of valid words currently stored (0 to 8). Using a dedicated 
+
+     occupancy counter avoids the classic pointer-comparison ambiguity where 
+
+     wr_ptr == rd_ptr represents both empty and full states.
+
+   - Combinational Status Flags:
+
+     * empty : Asserted when fifo_cnt == 4'd0.
+
+     * full  : Asserted when fifo_cnt == 4'd8.
+
+
+
+D. Flow-Control & Guard Logic
+
+   Combinational gating prevents overflow and underflow conditions before they 
+
+   reach the sequential elements:
+
+   - Read Qualification (rd_en) : rd && !empty
+
+     Blocks read pointer increments and output updates when the buffer is empty.
+
+   - Write Qualification (wr_en): wr && (!full || rd_en)
+
+     Blocks writes when the FIFO is full, UNLESS a simultaneous valid read 
+
+     (rd_en) is occurring in the same cycle. This allows back-to-back 
+
+     throughput at full capacity without stalling the writer.
+
+   - Counter State Transitions:
+
+     * {wr_en, rd_en} == 2'b10 : Increment fifo_cnt (net write).
+
+     * {wr_en, rd_en} == 2'b01 : Decrement fifo_cnt (net read).
+
+     * {wr_en, rd_en} == 2'b11 : Hold fifo_cnt steady (simultaneous read/write).
+
+     * {wr_en, rd_en} == 2'b00 : Hold fifo_cnt steady (idle).
+
+
+
+
+
+4. BLOCK DIAGRAM (ASCII)
+
+--------------------------------------------------------------------------------
+
+                  +---------------------------------------+
+
+    data_in[7:0] -+->|           Storage Array           |
+
+                  |  |           (8 x 8-bit mem)         |-+-> data_out[7:0]
+
+                  |  +-----------------------------------+ |
+
+                  |       ^                         ^      |
+
+                  |   wr_ptr[2:0]               rd_ptr[2:0]|
+
+                  |       |                         |      |
+
+                  |  +----+----+               +----+----+ |
+
+                  |  | Wr Ptr  |               | Rd Ptr  | |
+
+                  |  +----+----+               +----+----+ |
+
+                  |       ^                         ^      |
+
+         wr ------+------>|  Flow-Control & Guard   |<-----+------ rd
+
+         clk -----+------>|  Logic (wr_en / rd_en)  |      |
+
+         rst -----+------>|                         |      |
+
+                  |       +------------+------------+      |
+
+                  |                    |                   |
+
+                  |                    v                   |
+
+                  |       +-------------------------+      |
+
+                  |       |    Occupancy Counter    |------+-> fifo_cnt[3:0]
+
+                  |       |      (fifo_cnt[3:0])    |      |
+
+                  |       +------------+------------+      |
+
+                  |                    |                   |
+
+                  |              +-----+-----+             |
+
+                  |              v           v             |
+
+                  |           [== 0]      [== 8]           |
+
+                  +--------------|-----------|-- ----------+
+
+                                 v           v
+
+                               empty        full
+
+
+
+
+
+5. ARCHITECTURAL CHARACTERISTICS & TRADE-OFFS
+
+--------------------------------------------------------------------------------
+
+* Clocking: Single clock domain (posedge clk). Zero CDC (Clock Domain Crossing) 
+
+  overhead with deterministic 1-cycle latency.
+
+* Read Latency: Synchronous registered data_out improves output timing (clean 
+
+  clock-to-Q path) at the cost of a 1-cycle read latency compared to FWFT.
+
+* Full/Empty Detection: Dedicated 4-bit fifo_cnt simplifies flag logic and 
+
+  exposes exact fill level, though it adds a 4-bit adder/subtractor to the 
+
+  critical path.
+
+* Simultaneous R/W at Full: Supported via (!full || rd_en), maximizing 
+
+  bandwidth when full while introducing a combinational timing path from 
+
+  empty -> rd_en -> wr_en.
